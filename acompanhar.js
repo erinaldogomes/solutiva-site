@@ -99,7 +99,8 @@
     // compra sempre à vista
     var cta = $('cta');
     var prep = aprovacaoPendente();
-    cta.hidden = prep || !(i.podeAprovar || (i.versao && !i.pixLiberado && !an.naFila && !an.emProd));
+    // cliente interno (família, sem cobrança): nunca "Aprovar e pagar"
+    cta.hidden = prep || !!(r.sala && r.sala.interno) || !(i.podeAprovar || (i.versao && !i.pixLiberado && !an.naFila && !an.emProd));
     desenharPix(prep);
     $('aprovar').disabled = !i.podeAprovar;
     // valor EXATO que vai ser cobrado ao aprovar (vem do app, o mesmo do Pix; nunca a conta da tabela aqui no navegador)

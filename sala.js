@@ -60,14 +60,23 @@
     $('sala-off').hidden = !!r.appOnline;
     if (r.previaUrl) { $('sala-link').href = r.previaUrl; $('sala-link').textContent = r.previaUrl.replace(/^https?:\/\//, '').replace(/\/$/, ''); }
     if (!s || s.ligada === false) { $('sala-cota').textContent = 'Pedidos de mudança: é só falar na conversa.'; $('sala-mudar').hidden = true; $('sala-dominio').hidden = true; return; }
-    $('sala-mudar').hidden = false; $('sala-dominio').hidden = false;
+    // cliente interno (família, sem cobrança): sem domínio próprio, sem cota e sem orçamento na página
+    $('sala-mudar').hidden = false; $('sala-dominio').hidden = !!s.interno;
+    if (s.interno) {
+      var como = $('sala-como'); if (como) como.hidden = true;
+      var gu = $('sala-guarde'); if (gu) gu.textContent = 'Guarde este link: é a sala do seu site. Por aqui você pede mudanças e acompanha cada uma.';
+      // peças que outros scripts criam depois (link de entrar, portfólio): escondidas por classe, sem corrida
+      if (!document.getElementById('cg-interno-css')) { var st = document.createElement('style'); st.id = 'cg-interno-css'; st.textContent = '.cg-interno .cge-g-entrar,.cg-interno #portfolio,.cg-interno #sala-como,.cg-interno #sala-dominio,.cg-interno #andamento,.cg-interno #cta{display:none!important}'; document.head.appendChild(st); }
+      document.body.classList.add('cg-interno');
+    }
     // mudanças do mês
     $('sala-cota').textContent = s.total ? (s.restam > 0 ? 'Restam ' + s.restam + ' de ' + s.total + ' mudanças este mês' : 'As ' + s.total + ' mudanças deste mês já foram usadas') + (s.renovaEm ? ' · renova em ' + s.renovaEm : '') : '';
     var cheio = s.total && s.restam <= 0;
     $('sala-texto').maxLength = s.limiteTexto || 600;
     $('sala-texto').disabled = !!(s.aplicando || cheio);
     $('sala-enviar').disabled = !!(s.aplicando || cheio);
-    $('sala-dica').textContent = s.aplicando ? 'Estamos aplicando o seu pedido anterior. Quando terminar, você pode pedir o próximo.'
+    $('sala-dica').textContent = s.interno ? (s.aplicando ? 'Estamos preparando o seu pedido anterior. Quando ele estiver pronto, você pode pedir o próximo.' : 'Um pedido por vez, até ' + (s.limiteTexto || 600) + ' caracteres (texto, horário, telefone ou foto). A equipe confere cada mudança antes de ir ao ar.')
+      : s.aplicando ? 'Estamos aplicando o seu pedido anterior. Quando terminar, você pode pedir o próximo.'
       : cheio ? 'Precisa de algo antes da renovação? Fale na conversa: vira um orçamento à parte.'
       : 'Um pedido por vez, até ' + (s.limiteTexto || 600) + ' caracteres. Coisas pequenas (texto, foto, cor, horário, telefone) entram no mês; novidades maiores viram orçamento.';
     var ul = $('sala-pedidos'); ul.innerHTML = '';
