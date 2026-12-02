@@ -398,3 +398,20 @@ h2 em { color: var(--ac); }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
+
+/* CASOS (02/12/2026): 2 cartões (Elinalva = site feito pela ClickGo; cardápio = demonstração). Sem JS, sem animação nova, sem origem externa. */
+.casos { display: grid; gap: clamp(20px, 3vw, 36px); grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 860px) { .casos { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; } }
+.cartao-caso { display: flex; flex-direction: column; align-items: flex-start; gap: 0; padding: clamp(18px, 2.4vw, 28px); border: 2px solid var(--txt); border-radius: 8px 8px 24px 8px; background: var(--fundo); }
+.cartao-caso h3 { margin: 0 0 10px; font-size: clamp(1.25rem, 2.2vw, 1.55rem); line-height: 1.15; }
+.cartao-caso p { margin: 0 0 18px; max-width: 46ch; }
+.cartao-caso .caso-selo { margin-bottom: 14px; }
+.cartao-caso .mais { margin-top: auto; display: inline-block; padding: 6px 0; }
+.cartao-caso-img { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: 100%; margin-bottom: 20px; }
+.cartao-caso-img img { display: block; width: 100%; height: auto; border: 2px solid var(--txt); border-radius: 6px 6px 18px 6px; background: var(--fundo); }
+.cartao-caso-img img:nth-child(2) { margin-top: clamp(14px, 3vw, 30px); }
+.cartao-caso-demo-cena { display: flex; flex-wrap: wrap; align-content: center; gap: 8px; width: 100%; min-height: 170px; margin-bottom: 20px; padding: 18px; border: 2px dashed var(--txt); border-radius: 6px 6px 18px 6px; }
+.cartao-caso-demo-cena span, .cartao-caso-demo-cena b { padding: 8px 14px; border: 2px solid var(--txt); border-radius: 999px; font-size: .9rem; font-weight: 600; }
+.cartao-caso-demo-cena b { margin-left: auto; background: var(--txt); color: var(--fundo); }
+.tambem { margin: 18px 0 0; max-width: 56ch; color: var(--txt-2); }
+.tambem b { color: var(--txt); }
