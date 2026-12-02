@@ -398,3 +398,9 @@ h2 em { color: var(--ac); }
   *, *::before, *::after { animation: none !important; transition: none !important; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
+
+/* E TAMBÉM (02/12/2026): faixa fina com os outros serviços, sem preço. Sem JS, sem animação. */
+.tambem-faixa { padding: clamp(22px, 3vw, 34px) var(--gut); border-top: 2px solid var(--txt); border-bottom: 2px solid var(--txt); background: var(--fundo); }
+.tambem { margin: 0; max-width: 70ch; color: var(--txt-2); }
+.tambem b { color: var(--txt); }
+.tambem .mais { display: inline-block; margin-left: 6px; padding: 6px 0; }
