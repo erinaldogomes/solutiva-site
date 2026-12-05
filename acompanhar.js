@@ -10,6 +10,22 @@
   }
   if (!ID || !K) { $('sem-pedido').hidden = false; return; }
 
+  // Site de fora (hospedagem do cliente) pode proibir iframe (X-Frame-Options): mostra o retrato feito por nós + botão "Abrir meu site".
+  function siteDeFora(u) { try { var h = new URL(u).hostname; return !/(^|.)(clickgo.dev.br|solutiva.dev.br|onrender.com|localhost|127.0.0.1)$/.test(h); } catch (e) { return false; } }
+  function mostrarRetrato(u) {
+    var host = ''; try { host = new URL(u).hostname.replace(/^www./, ''); } catch (e) {}
+    $('previa').hidden = true; $('previa-vazia').hidden = true; $('previa-acoes').hidden = true;
+    $('previa-retrato').hidden = false; $('retrato-abrir').href = u;
+    var img = $('retrato-img'), leg = $('retrato-leg');
+    leg.textContent = 'Seu site está no ar. Toque em "Abrir meu site" para ver ao vivo.'; img.hidden = true;
+    if (!host) return;
+    fetch('/retratos/' + host + '.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
+      if (!m || !m.em) return;
+      img.onload = function () { img.hidden = false; };
+      img.src = '/retratos/' + host + '-m.jpg?v=' + encodeURIComponent(m.em);
+      var d = new Date(m.em); if (!isNaN(d)) leg.textContent = 'Retrato do seu site em ' + d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' às ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + '. O site ao vivo abre no botão.';
+    }).catch(function () {});
+  }
   var estado = null, vistas = 0, previaAtual = '', anexos = [], enviando = false;
   // mensagens já vistas neste aparelho (a barra fixa só conta as novas de verdade, não todas a cada visita)
   try { vistas = Number(localStorage.getItem('cg_vistas_' + ID)) || 0; } catch (e) { /* sem armazenamento */ }
@@ -82,8 +98,17 @@
     // prévia
     if (r.previaUrl && r.previaUrl !== previaAtual) {
       previaAtual = r.previaUrl;
-      var f = $('previa'); f.src = r.previaUrl + (r.previaUrl.indexOf('?') < 0 ? '?' : '&') + 'v=' + (i.versao || 0) + '-' + Date.now();
-      f.hidden = false; $('previa-vazia').hidden = true; $('previa-acoes').hidden = false; $('abrir').href = r.previaUrl;
+      var f = $('previa');
+      if (siteDeFora(r.previaUrl)) { mostrarRetrato(r.previaUrl); }
+      else {
+        $('previa-retrato').hidden = true;
+        f.onload = function () { f.setAttribute('data-ok', '1'); };
+        f.removeAttribute('data-ok');
+        f.src = r.previaUrl + (r.previaUrl.indexOf('?') < 0 ? '?' : '&') + 'v=' + (i.versao || 0) + '-' + Date.now();
+        f.hidden = false; $('previa-vazia').hidden = true; $('previa-acoes').hidden = false; $('abrir').href = r.previaUrl;
+        // não carregou em 5 s: nunca fica quadro branco, cai no cartão com o botão
+        setTimeout(function () { if (previaAtual === r.previaUrl && !f.getAttribute('data-ok')) mostrarRetrato(r.previaUrl); }, 5000);
+      }
       edCarregado = '';
     }
     // prévia fica no ar 24 h (sem pagamento); vencida, um toque republica a MESMA prévia por mais 24 h (guardada por até 30 dias)
