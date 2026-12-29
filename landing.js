@@ -3,7 +3,7 @@
    - Fontes do Google depois da primeira pintura (a CSP não aceita script inline).
    - Entrada ao rolar: o CSS usa animation-timeline; só onde não existe o IntersectionObserver põe .rv/.in. Sem JS tudo aparece.
    - Demonstrações (cardápio e agenda) são fictícias: nada vai para WhatsApp nenhum.
-   - Portfólio: índice que revela a imagem, filtros com View Transition e a imagem que "viaja" para o trabalho-v9.html.
+   - Feito por nós: cartões entram em cascata, filtros deslizam com View Transition, desenhos mexem só à vista e há botão para parar.
    - Como funciona: número gigante grudado que troca conforme a etapa entra na tela.
    Sem biblioteca; tudo que anima é transform/opacity (CSS); aqui só troca classe e estado. */
 (function () {
@@ -25,7 +25,7 @@
   // ---- entrada ao rolar onde o CSS não sabe animation-timeline ----
   if (!(w.CSS && CSS.supports && CSS.supports('animation-timeline: view()')) && 'IntersectionObserver' in w) {
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -10% 0px' });
-    $$('.cab h2, .ficha, .demo-fone, .agenda, .trab, .caso-telas figure, .artigos li, .faq details, .fim h2').forEach(function (el) { el.classList.add('rv'); io.observe(el); });
+    $$('.cab h2, .ficha, .demo-fone, .agenda, .caso-telas figure, .artigos li, .faq details, .fim h2').forEach(function (el) { el.classList.add('rv'); io.observe(el); });
   }
   // os "checks" marcam ao entrar (também com animation-timeline, que não sabe pôr classe)
   if ('IntersectionObserver' in w) {
@@ -123,41 +123,54 @@
     $('#confirma-b').addEventListener('click', function () { confT.textContent = 'enviado (demonstração)'; });
   }
 
-  // ---- portfólio: índice revela a imagem; filtro com View Transition ----
-  var lista = $('#port-lista');
-  if (lista) {
-    var vis = $$('.port-vis img'), cap = $('#port-cap');
-    var mostra = function (a) {
-      var id = a.getAttribute('data-img');
-      vis.forEach(function (im) { im.classList.toggle('on', im.getAttribute('data-img') === id); });
-      if (cap) cap.textContent = $('b', a).textContent;
-      $$('.trab', lista).forEach(function (x) { x.classList.toggle('ativo', x === a); });
+  // ---- vitrine "Feito por nós" (29/12) ----
+  var vit = $('#vit');
+  if (vit) {
+    var obras = $$('.obra', vit), barra = $('.vf'), marca = $('.vf-marca'), botoes = $$('.vf button'), parar = $('.vf-parar'), vez = 0;
+    var parada = false; try { parada = localStorage.getItem('cg-animacoes') === 'paradas'; } catch (e) {}
+    var aplica = function () { vit.classList.toggle('vit-parada', parada); if (parar) parar.textContent = parada ? 'Ligar animações' : 'Parar animações'; };
+    aplica();
+    if (parar) {
+      if (reduz) parar.hidden = true; // quem pede menos movimento no aparelho já vê tudo parado
+      parar.addEventListener('click', function () { parada = !parada; try { localStorage.setItem('cg-animacoes', parada ? 'paradas' : 'ligadas'); } catch (e) {} aplica(); });
+    }
+    if ('IntersectionObserver' in w) {
+      var entra = new IntersectionObserver(function (es) { var n = 0; es.forEach(function (e) { if (!e.isIntersecting) return; e.target.style.setProperty('--d', (n++ % 4) * 90 + 'ms'); e.target.classList.add('in'); entra.unobserve(e.target); }); }, { rootMargin: '0px 0px -5% 0px' });
+      var aVista = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('viva', e.isIntersecting); }); });
+      obras.forEach(function (o) { entra.observe(o); aVista.observe(o); });
+    } else obras.forEach(function (o) { o.classList.add('in', 'viva'); });
+
+    var poeMarca = function () {
+      var b = botoes.filter(function (x) { return x.getAttribute('aria-pressed') === 'true'; })[0]; if (!b || !marca) return;
+      marca.style.width = b.offsetWidth + 'px'; marca.style.height = b.offsetHeight + 'px'; marca.style.transform = 'translate(' + b.offsetLeft + 'px,' + b.offsetTop + 'px)';
     };
-    $$('.trab', lista).forEach(function (a) { a.addEventListener('mouseenter', function () { mostra(a); }); a.addEventListener('focus', function () { mostra(a); }); });
-    $$('.filtro').forEach(function (f) {
+    poeMarca(); w.requestAnimationFrame(function () { barra.classList.add('com-marca'); });
+    if ('ResizeObserver' in w) { var ro = new ResizeObserver(poeMarca); ro.observe(barra); botoes.forEach(function (b) { ro.observe(b); }); } else w.addEventListener('resize', poeMarca);
+    botoes.forEach(function (f) {
       f.addEventListener('click', function () {
+        if (f.getAttribute('aria-pressed') === 'true') return;
         var alvo = f.getAttribute('data-f');
-        $$('.filtro').forEach(function (x) { x.setAttribute('aria-pressed', x === f ? 'true' : 'false'); });
-        troca(function () {
-          var primeiro = null;
-          $$('.trab', lista).forEach(function (a) { var ok = alvo === 'todos' || a.getAttribute('data-f') === alvo; a.hidden = !ok; if (ok && !primeiro) primeiro = a; });
-          if (primeiro) mostra(primeiro);
-        });
+        botoes.forEach(function (x) { x.setAttribute('aria-pressed', x === f ? 'true' : 'false'); });
+        poeMarca();
+        var muda = function () { obras.forEach(function (o) { o.hidden = !(alvo === 'todos' || o.getAttribute('data-t') === alvo); o.style.setProperty('--d', '0ms'); if (!o.hidden) o.classList.add('in'); }); };
+        if (reduz || parada || !d.startViewTransition) { muda(); return; }
+        var minha = ++vez;
+        obras.forEach(function (o, i) { o.style.viewTransitionName = 'obra-' + i; });
+        html.classList.add('vt-filtro');
+        var t = d.startViewTransition(muda);
+        var limpa = function () { if (minha !== vez) return; html.classList.remove('vt-filtro'); obras.forEach(function (o) { o.style.viewTransitionName = ''; }); };
+        t.finished.then(limpa, limpa); t.ready.catch(function () {});
       });
+    });
+    // o exemplo clicado "vira" a imagem grande da página do trabalho
+    w.addEventListener('pageswap', function (e) {
+      if (!e.viewTransition) return;
+      var url = e.activation && e.activation.entry && e.activation.entry.url || '';
+      var m = /trabalho-v9\.html\?p=([a-z]+)/.exec(url); if (!m) return;
+      var im = $('.obra img[data-tv="' + m[1] + '"]'); if (im) im.style.viewTransitionName = 'trab-' + m[1];
     });
   }
 
-  // ---- transição entre páginas: o cartão clicado "vira" a imagem grande da página do trabalho ----
-  w.addEventListener('pageswap', function (e) {
-    if (!e.viewTransition || !lista) return;
-    var url = e.activation && e.activation.entry && e.activation.entry.url || '';
-    var m = /trabalho-v9\.html\?p=([a-z]+)/.exec(url);
-    if (!m) return;
-    // no celular a imagem grande está escondida: quem viaja é a miniatura da lista
-    var cel = !w.matchMedia('(min-width: 900px)').matches;
-    vis.forEach(function (im) { im.style.viewTransitionName = (!cel && im.getAttribute('data-img') === m[1]) ? 'trab-' + m[1] : 'none'; });
-    if (cel) { var mini = $('.trab[data-img="' + m[1] + '"] .trab-img'); if (mini) mini.style.viewTransitionName = 'trab-' + m[1]; }
-  });
   // ---- como funciona v9: índice numerado gigante grudado ----
   var ng = $('.indice-fixo .ng span'), nt = $('.indice-fixo .nt'), nd = $('.indice-fixo .nd'), passos = $$('.passo9');
   if (passos.length && 'IntersectionObserver' in w) {
