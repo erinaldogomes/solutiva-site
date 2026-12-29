@@ -465,6 +465,7 @@ html.vt-filtro .topo { view-transition-name: vt-topo; }
 html.vt-filtro .flut { view-transition-name: vt-flut; }
 html.vt-filtro .zap-flut { view-transition-name: vt-zap; }
 html.vt-filtro::view-transition-group(vt-topo), html.vt-filtro::view-transition-group(vt-flut), html.vt-filtro::view-transition-group(vt-zap) { z-index: 50; }
+html.vt-filtro::view-transition-group(marca) { z-index: 51; } /* o logotipo tem transição própria e precisa ficar sobre o topo */
 html.vt-filtro::view-transition-old(root) { display: none; }
 html.vt-filtro::view-transition-new(root) { animation: none; }
 html.vt-filtro::view-transition-group(*) { animation-duration: .55s; animation-timing-function: var(--mola); }
