@@ -389,6 +389,7 @@ h2 em { color: var(--ac); }
 .obra a { display: block; text-decoration: none; }
 .obra-foto { display: block; position: relative; aspect-ratio: 4 / 5; overflow: hidden; overflow: clip; border: 2px solid var(--txt); border-radius: 6px 6px 20px 6px; background: var(--esc); box-shadow: 5px 5px 0 var(--ac); transition: transform .4s var(--mola), box-shadow .25s; }
 .g2 .obra-foto { aspect-ratio: 16 / 10; }
+@supports not (aspect-ratio: 1) { .obra-foto { height: 0; padding-top: 125%; } .g2 .obra-foto { padding-top: 62.5%; } }
 .obra-foto img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; transition: scale .6s var(--mola); }
 .obra-foto.capa img { height: auto; }
 .obra-tag { display: block; margin-top: 16px; font-size: .68rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--ac); }
@@ -436,8 +437,8 @@ h2 em { color: var(--ac); }
 .c-anel.a3 { height: 19%; border: 0; background: #ff8a2a; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .js .vit:not(.vit-parada) .obra { opacity: 0; transform: perspective(900px) translateY(46px) rotateX(11deg); transform-origin: 50% 0; }
-  .js .vit:not(.vit-parada) .obra.in { opacity: 1; transform: none; transition: opacity .6s var(--mola) var(--d, 0s), transform .9s var(--mola) var(--d, 0s); }
+  .vit.pronta:not(.vit-parada) .obra { opacity: 0; transform: perspective(900px) translateY(46px) rotateX(11deg); transform-origin: 50% 0; }
+  .vit.pronta:not(.vit-parada) .obra.in { opacity: 1; transform: none; transition: opacity .6s var(--mola) var(--d, 0s), transform .9s var(--mola) var(--d, 0s); }
   @supports (animation-timeline: view()) {
     /* a capa (mais alta que a moldura) corre dentro dela enquanto a página rola, sem cortar os lados */
     .vit:not(.vit-parada) .obra-foto.capa img { animation: capa-corre linear both; animation-timeline: view(); }

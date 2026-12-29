@@ -138,6 +138,7 @@
       var entra = new IntersectionObserver(function (es) { var n = 0; es.forEach(function (e) { if (!e.isIntersecting) return; e.target.style.setProperty('--d', (n++ % 4) * 90 + 'ms'); e.target.classList.add('in'); entra.unobserve(e.target); }); }, { rootMargin: '0px 0px -5% 0px' });
       var aVista = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle('viva', e.isIntersecting); }); });
       obras.forEach(function (o) { entra.observe(o); aVista.observe(o); });
+      vit.classList.add('pronta'); // só agora os cartões podem começar escondidos: se algo falhar antes, ficam à vista
     } else obras.forEach(function (o) { o.classList.add('in', 'viva'); });
 
     var poeMarca = function () {
