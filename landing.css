@@ -404,7 +404,7 @@ h2 em { color: var(--ac); }
 
 /* convite no fim da grade */
 .obra-cta .obra-foto { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 18px; padding: 8%; background: var(--ac); color: var(--ac-txt); box-shadow: 5px 5px 0 var(--txt); }
-.obra-cta a:hover .obra-foto { box-shadow: 9px 10px 0 var(--txt); }
+@media (hover: hover) { .obra-cta a:hover .obra-foto { box-shadow: 9px 10px 0 var(--txt); } }
 .obra-cta strong { font: 800 clamp(1.3rem, 3vw, 2.3rem)/1.05 var(--titulo); letter-spacing: -.03em; max-width: 15ch; text-wrap: balance; }
 .obra-cta em { padding: 10px 16px; border-radius: 4px 4px 12px 4px; background: var(--sup); color: var(--txt); font: 700 .85rem/1 'Onest', 'Onest Reserva', sans-serif; }
 
@@ -426,6 +426,15 @@ h2 em { color: var(--ac); }
 .b2 { right: 9%; top: 40%; background: #d8f7c8; color: #14501f; border-bottom-right-radius: 4px; }
 .b3 { left: 9%; top: 68%; width: auto; flex-direction: row; background: #fff; border: 2px solid var(--linha); border-bottom-left-radius: 4px; }
 .b3 s { width: 9px; height: 9px; border-radius: 50%; background: #9a8c7d; text-decoration: none; }
+/* celular estreito: os horários e os balões cabem na moldura sem cortar nem se sobrepor */
+@media (max-width: 420px) {
+  .m-agenda { gap: 6px; padding: 6%; }
+  .m-agenda i { padding: 8px 0; font-size: .74rem; }
+  .bal { padding: 9px; gap: 5px; }
+  .bal u { height: 6px; }
+  .b1 { top: 9%; }
+  .b3 { top: 72%; }
+}
 .c-certeza { background: #0e2b36; }
 .c-certeza strong, .c-lila strong { position: absolute; z-index: 1; left: 7%; top: 50%; translate: 0 -50%; width: 52%; font: 800 clamp(1.15rem, 2.7vw, 2.15rem)/1.08 var(--titulo); letter-spacing: -.025em; color: #fff8ee; text-wrap: balance; }
 .c-q { position: absolute; left: 78%; top: 50%; translate: -50% -50%; font: 800 clamp(6rem, 15vw, 11rem)/1 var(--titulo); color: #ff8a2a; }
