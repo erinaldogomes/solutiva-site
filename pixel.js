@@ -55,33 +55,40 @@
     });
   }
 
-  var CSS = '#cg-aviso{box-sizing:border-box;background:#171310;color:#f6efe4;font:400 13px/1.35 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:left;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:center}'
-    + '#cg-aviso.cg-pe{position:fixed;left:0;right:0;bottom:0;z-index:2147483600;padding-bottom:calc(10px + env(safe-area-inset-bottom));border-top:2px solid #f6efe4}'
-    + '#cg-aviso p{margin:0;flex:1 1 240px;max-width:620px;color:inherit;font:inherit}'
-    + '#cg-aviso a{color:#f6efe4;text-decoration:underline}'
-    + '#cg-aviso div{display:flex;gap:8px;flex:1 1 220px;max-width:300px}'
-    + '#cg-aviso button{flex:1;min-height:40px;margin:0;padding:0 10px;border:2px solid #f6efe4;border-radius:8px;background:#f6efe4;color:#171310;font:700 14px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;cursor:pointer}'
+  var FONTE = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+  /* o mesmo desenho do aviso dos outros endereços: cor cheia, texto em cima, "Privacidade" e os botões na linha de baixo */
+  var CSS = '#cg-aviso{box-sizing:border-box;margin:0;background:#14272a;color:#fbf1dd;font:500 15px/1.35 ' + FONTE + ';text-align:left;padding:12px 14px;border-bottom:2px solid #5f8184}'
+    + '#cg-aviso.cg-pe{position:fixed;left:0;right:0;top:0;z-index:2147483600;padding-top:calc(12px + env(safe-area-inset-top))}'
+    + '#cg-aviso>div{max-width:560px;margin:0 auto}'
+    + '#cg-aviso p{margin:0;color:inherit;font:inherit}'
+    + '#cg-aviso>div>div{display:flex;gap:10px;align-items:center;margin-top:8px}'
+    + '#cg-aviso a{display:inline-flex;align-items:center;min-height:44px;color:#fbf1dd;text-decoration:underline;text-underline-offset:3px}'
+    + '#cg-aviso button{flex:1 1 0;min-width:0;min-height:44px;margin:0;padding:8px 14px;border:2px solid #fbf1dd;border-radius:12px;background:#fbf1dd;color:#14272a;font:700 16px/1.2 ' + FONTE + ';cursor:pointer;touch-action:manipulation}'
+    + '@media (max-width:359px),(max-height:620px){#cg-aviso{font-size:13.5px;line-height:1.3;padding:8px 12px}#cg-aviso>div>div{gap:8px;margin-top:6px}#cg-aviso button{font-size:15px;padding:6px 8px}}'
     + '#cg-aviso button:focus-visible,#cg-aviso a:focus-visible{outline:3px solid #ff7a59;outline-offset:2px}'
-    /* até haver resposta, os botões flutuantes somem (senão caem sobre outros botões) */
-    + 'html.cg-com-aviso .zap-flut,html.cg-com-aviso .flut{visibility:hidden}'
-    /* a barra do formulário só fica presa em tela estreita (esboco.css) */
-    + '@media (max-width:999px){html.cg-com-aviso .wz-nav{translate:0 calc(-1 * var(--cg-aviso))}}';
+    /* o aviso fica no topo e a página começa depois dele: nada fica por baixo. O que é preso no topo desce junto;
+       o que mora no rodapé da tela (botões flutuantes, barra do formulário) não muda. */
+    + 'html.cg-com-aviso{scroll-padding-top:var(--cg-aviso)}'
+    + 'html.cg-com-aviso .topo,html.cg-com-aviso .abre,html.cg-com-aviso .mt{top:var(--cg-aviso)!important}'
+    + 'html.cg-com-aviso .wz .prev,html.cg-com-aviso body.prev-on .prev{max-height:calc(92vh - var(--cg-aviso))}'
+    + 'html.cg-com-aviso .abre{height:calc(100vh - var(--cg-aviso))!important;height:calc(100svh - var(--cg-aviso))!important}'
+    + '@media (min-width:1000px){html.cg-com-aviso .palco .prev{top:calc(var(--cg-aviso) + 16px)!important}html.cg-com-aviso .indice-fixo,html.cg-com-aviso .port-vis{top:calc(120px + var(--cg-aviso))!important}}';
 
-  var barra = null, vao = null, olho = null;
+  var barra = null, olho = null, recuo = 0, recuoAntes = '';
 
   function medida() {
-    if (!barra || !vao) return;
+    if (!barra || !barra.classList.contains('cg-pe')) return;
     var h = barra.offsetHeight;
     document.documentElement.style.setProperty('--cg-aviso', h + 'px');
-    vao.style.height = h + 'px';
+    document.body.style.paddingTop = (recuo + h) + 'px';
   }
 
   function fecha() {
     if (olho) { olho.disconnect(); olho = null; }
     window.removeEventListener('resize', medida);
+    if (document.documentElement.classList.contains('cg-com-aviso')) document.body.style.paddingTop = recuoAntes;
     if (barra) barra.remove();
-    if (vao) vao.remove();
-    barra = vao = null;
+    barra = null;
     document.documentElement.classList.remove('cg-com-aviso');
     document.documentElement.style.removeProperty('--cg-aviso');
   }
@@ -100,31 +107,29 @@
     barra = document.createElement('section');
     barra.id = 'cg-aviso';
     barra.setAttribute('aria-label', 'Aviso de cookies');
-    var p = document.createElement('p'), link = document.createElement('a'), botoes = document.createElement('div');
+    var caixa = document.createElement('div'), p = document.createElement('p'), link = document.createElement('a'), botoes = document.createElement('div');
     link.href = '/privacidade.html';
     link.textContent = 'Privacidade';
     if (SEM_MEDICAO) {
-      p.textContent = 'Esta página guarda no seu aparelho só o necessário para funcionar. ';
+      p.textContent = 'Esta página guarda no seu aparelho só o necessário para funcionar.';
       botoes.appendChild(botao('Entendi', function () { grava(VISTO, '1'); }));
-      botoes.style.flex = '0 0 96px';
-      p.style.flex = '1 1 180px';
     } else {
-      p.textContent = 'Aceita cookies para medir anúncios e uso do site? (Pixel da Meta e Clarity, que grava a navegação.) ';
+      p.textContent = 'Aceita cookies para medir anúncios e uso do site? (Pixel da Meta e Clarity, que grava a navegação.)';
       botoes.appendChild(botao('Recusar', function () { grava(ESCOLHA, 'nao'); apagaCookies(); }));
       botoes.appendChild(botao('Aceitar', function () { grava(ESCOLHA, 'sim'); medir(); }));
     }
-    p.appendChild(link);
-    barra.appendChild(p);
-    barra.appendChild(botoes);
+    botoes.insertBefore(link, botoes.firstChild);
+    caixa.appendChild(p);
+    caixa.appendChild(botoes);
+    barra.appendChild(caixa);
     if (SEM_MEDICAO) {
       /* sem cabeçalho preso: entra no fluxo, no topo, e não cobre nada */
       document.body.insertBefore(barra, document.body.firstChild);
       return;
     }
     barra.className = 'cg-pe';
-    vao = document.createElement('div');
-    vao.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(vao);
+    recuoAntes = document.body.style.paddingTop;
+    recuo = parseFloat(getComputedStyle(document.body).paddingTop) || 0;
     document.body.appendChild(barra);
     document.documentElement.classList.add('cg-com-aviso');
     medida();
