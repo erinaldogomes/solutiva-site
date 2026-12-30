@@ -69,7 +69,7 @@
 
   function carregarSdk() {
     window.fbAsyncInit = function () {
-      window.FB.init({ appId: cfg.appId, autoLogAppEvents: true, xfbml: false, version: cfg.versao || 'v23.0' });
+      window.FB.init({ appId: cfg.appId, autoLogAppEvents: false, xfbml: false, version: cfg.versao || 'v23.0' });
       liberar(true); pill.textContent = 'pronto'; pill.classList.add('ok'); dizer('');
     };
     var s = document.createElement('script');

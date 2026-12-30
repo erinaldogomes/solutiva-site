@@ -102,7 +102,7 @@ ${extra || ''}<link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700..800&family=Onest:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="/blog/blog.css?v=1">
-<script src="/pixel.js?v=2" defer></script>
+<script src="/pixel.js?v=3" defer></script>
 <script src="/contato.js" defer></script>
 </head>
 <body>
