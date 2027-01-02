@@ -36,7 +36,7 @@ em { font-family: var(--serifa); font-style: italic; font-weight: 400; letter-sp
 .marca { view-transition-name: marca; }
 ::view-transition-old(root) { animation: sai .32s var(--mola) both; }
 ::view-transition-new(root) { animation: entra .38s var(--mola) both; }
-::view-transition-group(marca), ::view-transition-group(trab-eah), ::view-transition-group(trab-orbix), ::view-transition-group(trab-clickgo), ::view-transition-group(trab-editorial) { animation-duration: .5s; animation-timing-function: var(--mola); }
+::view-transition-group(marca), ::view-transition-group(trab-eah), ::view-transition-group(trab-lila), ::view-transition-group(trab-clickgo), ::view-transition-group(trab-editorial) { animation-duration: .5s; animation-timing-function: var(--mola); }
 
 /* ===== topo ===== */
 .topo { position: fixed; inset: 0 0 auto; z-index: 30; display: flex; align-items: center; gap: 24px; height: 64px; padding: 0 var(--gut); background: var(--fundo); border-bottom: 1px solid var(--linha); transition: transform .4s var(--mola); }
@@ -380,7 +380,7 @@ h2 em { color: var(--ac); }
 .vf.com-marca button[aria-pressed="true"] { background: transparent; }
 .vf-marca { position: absolute; left: 0; top: 0; border-radius: 4px 4px 12px 4px; background: var(--txt); }
 .vf.com-marca .vf-marca { transition: transform .45s var(--mola), width .45s var(--mola); }
-.vf-parar { padding: 10px 2px; border: 0; background: none; font-size: .84rem; color: var(--txt-2); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.vf-parar { min-height: 44px; padding: 10px 2px; border: 0; background: none; font-size: .84rem; color: var(--txt-2); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 .vit { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: row dense; align-items: start; gap: 30px 16px; }
 @media (min-width: 900px) { .vit { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 38px 24px; } }
 .obra { min-width: 0; }
@@ -487,3 +487,4 @@ html.vt-filtro::view-transition-group(*) { animation-duration: .55s; animation-t
 @keyframes q-balanca { from { transform: rotate(-9deg) translateY(5px); } to { transform: rotate(9deg) translateY(-6px); } }
 @keyframes anel-pulsa { from { transform: scale(.94); } to { transform: scale(1.05); } }
 @keyframes anel-gira { to { transform: rotate(360deg); } }
+.caso-txt .mais { display: inline-flex; align-items: center; gap: .35em; min-height: 44px; }

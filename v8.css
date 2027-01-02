@@ -36,7 +36,7 @@ button { font: inherit; color: inherit; }
 ::view-transition-new(root) { animation-name: v8-entra; }
 @keyframes v8-sai { to { opacity: 0; transform: translateY(-12px); } }
 @keyframes v8-entra { from { opacity: 0; transform: translateY(16px); } }
-::view-transition-group(marca), ::view-transition-group(trab-eah), ::view-transition-group(trab-orbix), ::view-transition-group(trab-clickgo) { animation-duration: .5s; animation-timing-function: var(--mola); }
+::view-transition-group(marca), ::view-transition-group(trab-eah), ::view-transition-group(trab-lila), ::view-transition-group(trab-clickgo) { animation-duration: .5s; animation-timing-function: var(--mola); }
 @media (prefers-reduced-motion: reduce) { ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
 
 /* ===== topo ===== */
